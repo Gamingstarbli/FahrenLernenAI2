@@ -1,0 +1,9 @@
+{
+  "name": "Fahren Lernen AI",
+  "short_name": "Fahren AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#142b40",
+  "icons": []
+}

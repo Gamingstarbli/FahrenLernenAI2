@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142b40">
+<title>Fahren Lernen AI</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light;--navy:#142b40;--blue:#2463eb;--bg:#f3f6fa;--ink:#172334}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+h1{font-size:25px;margin:0 0 6px}header p{margin:0;color:#d4dfeb;font-size:14px}
+main{max-width:620px;margin:18px auto;padding:0 14px 32px}
+.card{background:white;border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 3px 14px #132b4010}
+h2{font-size:18px;margin:0 0 12px}.muted{color:#667487;font-size:13px;line-height:1.45}
+label{display:block;font-weight:650;font-size:14px;margin:12px 0 7px}
+textarea,input{width:100%;border:1px solid #d5deea;border-radius:12px;padding:12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+button{border:0;border-radius:12px;padding:13px 15px;font-weight:700;font-size:15px;cursor:pointer}
+.primary{background:var(--blue);color:white;width:100%;margin-top:12px}
+.secondary{background:#eaf0f8;color:var(--navy);width:100%;margin-top:8px}
+.upload{display:block;border:1.5px dashed #9aabc0;border-radius:14px;padding:18px;text-align:center;background:#f8fafd}
+.upload input{display:none}.preview{max-width:100%;max-height:260px;display:none;margin:12px auto 0;border-radius:10px}
+.notice{background:#fff7e6;border:1px solid #f2d89a;border-radius:12px;padding:12px;font-size:13px;line-height:1.45}
+.result{display:none;background:#eef5ff;border-radius:12px;padding:13px;line-height:1.5;white-space:pre-wrap}
+footer{text-align:center;color:#718096;font-size:12px;padding:10px}
+</style>
+</head>
+<body>
+<header><h1>🚗 Fahren Lernen AI</h1><p>Dein Lernhelfer für die Führerschein-Theorie</p></header>
+<main>
+<section class="card">
+<h2>1. Theoriefrage eingeben</h2>
+<p class="muted">Du kannst den Fragetext und die Antwortmöglichkeiten einfügen. Alternativ kannst du einen Screenshot auswählen und den Text daraus mit der iPhone-Texterkennung kopieren.</p>
+<label class="upload" for="shot">📷 Screenshot auswählen
+<input id="shot" type="file" accept="image/*">
+<img id="preview" class="preview" alt="Vorschau des Screenshots">
+</label>
+<label for="question">Frage</label>
+<textarea id="question" placeholder="Füge hier die Theoriefrage ein …"></textarea>
+<label for="answers">Antwortmöglichkeiten</label>
+<textarea id="answers" placeholder="A) …&#10;B) …&#10;C) …"></textarea>
+<button class="primary" id="copy">Frage kopieren</button>
+<button class="secondary" id="clear">Eingaben löschen</button>
+</section>
+<section class="card">
+<h2>2. KI-Auswertung</h2>
+<div class="notice"><b>Prototyp:</b> Diese erste Version erkennt den Text im Screenshot noch nicht automatisch und ist noch nicht mit einem KI-Dienst oder Fahren Lernen verbunden. Sie sendet auch keine Antworten an die Fahrschul-App.</div>
+<p class="muted">Kopiere deine Frage und füge sie in ChatGPT ein. Bitte die KI, die richtige Lösung mit einer kurzen Begründung zu erklären.</p>
+</section>
+<section class="card">
+<h2>3. Lernhinweis</h2>
+<p class="muted">Nutze die Erklärungen zum Lernen und beantworte Prüfungsfragen selbst. Das automatische Ausfüllen oder Abschicken in Fahren Lernen ist in dieser Version nicht möglich.</p>
+</section>
+<footer>Fahren Lernen AI · unabhängiger Lern-Prototyp · keine offizielle Verbindung zu Fahren Lernen</footer>
+</main>
+<script>
+const shot=document.getElementById('shot'), preview=document.getElementById('preview');
+shot.addEventListener('change',()=>{const f=shot.files&&shot.files[0];if(!f)return;preview.src=URL.createObjectURL(f);preview.style.display='block';});
+document.getElementById('copy').addEventListener('click',async()=>{
+ const q=document.getElementById('question').value.trim(),a=document.getElementById('answers').value.trim();
+ if(!q&&!a){alert('Bitte zuerst eine Frage oder Antwortmöglichkeiten einfügen.');return;}
+ const txt='Bitte löse diese Führerschein-Theoriefrage und erkläre kurz warum:\n\nFrage: '+q+'\n\nAntwortmöglichkeiten:\n'+a;
+ try{await navigator.clipboard.writeText(txt);alert('Frage wurde kopiert. Du kannst sie jetzt in ChatGPT einfügen.');}
+ catch(e){alert(txt);}
+});
+document.getElementById('clear').addEventListener('click',()=>{document.getElementById('question').value='';document.getElementById('answers').value='';shot.value='';preview.removeAttribute('src');preview.style.display='none';});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>
